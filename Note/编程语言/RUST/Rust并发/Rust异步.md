@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-11 16:20
+updated: 2026-11-12 21:46
 created: 2026-10-10 01:41
 tags:
 ---
@@ -8,3 +8,4 @@ tags:
 # 使用方式
 **Rust**异步编程主要基于[[Rust Future|Future Trait]]实现，通常使用**Tokio**等异步运行时驱动和调度**Future**的执行。
 # 相关
+[[Rust异步运行时]]
