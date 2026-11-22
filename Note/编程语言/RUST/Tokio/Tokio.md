@@ -1,6 +1,6 @@
 ---
 created: 2026-11-12 21:50
-updated: 2026-11-13 02:12
+updated: 2026-11-16 19:44
 tags:
 ---
 # 介绍
@@ -13,5 +13,7 @@ tokio = { version = "1", features = ["full"] }
 ```
 
 为代码添加[[Tokio Runtime|异步运行时]]。
+# 模块
+tokio主要有以下模块：[[Tokio Time|time]]、[[Tokio Runtime|runtime]]、[[Tokio Sync|sync]]
 # 相关
 [Tokio文档](https://docs.rs/tokio/latest/tokio/#a-tour-of-tokio)
