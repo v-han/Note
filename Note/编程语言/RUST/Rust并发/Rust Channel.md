@@ -1,14 +1,14 @@
 ---
 created: 2026-10-09 17:41
-updated: 2026-10-09 21:46
+updated: 2026-11-24 00:18
 tags:
 ---
 # 介绍
 **Rust**中**Channel**用于线程之间的**信息传递**。
 # 使用方式
-使用`std::sync::mpsc`模块(Multiple Producer, Sinple Consumer)下的channel方法来创建**通道**。
+使用`std::sync::mpsc`模块(Multiple Producer, Sinple Consumer)下的`channel`方法来创建**通道**。
 ```rust
-// 返回一个元组，分别是发生者 Sender<> 和接受者 Receiver<>。
+// 返回一个元组，分别是发送者 Sender<> 和接受者 Receiver<>。
 let (tx, rx) = mpsc::channel();
 ```
 

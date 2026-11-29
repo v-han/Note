@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-16 16:17
+updated: 2026-11-24 00:03
 created: 2026-11-15 18:34
 tags:
 ---
@@ -80,7 +80,6 @@ let mut timer = interval_at(
 
 > [!NOTE]
 > 与`sleep`直接休眠一段时间不同，`interval`的一个周期包含了执行**异步任务**的时间。
-> 此外可以为`interval`设置[[Tokio MissedTickBehavior|MissedTickBehavior]]来修改业务执行时间超过周期的行为。
-
+> 此外可以为`interval`设置[[Tokio MissedTickBehavior|MissedTickBehavior]]来修改代码执行时间超过周期的行为。
 # 相关
 [官方文档](https://docs.rs/tokio/latest/tokio/time/)
