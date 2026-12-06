@@ -1,12 +1,12 @@
 ---
-updated: 2026-11-24 00:03
+updated: 2026-12-06 18:50
 created: 2026-11-15 18:34
 tags:
 ---
 # 介绍
 **Tokio**中的`tokio::time`模块，为**异步操作**提供时间相关的功能。
 # 使用方式
-## 休眠(Sleep)
+## sleep
 使用`sleep`函数能够使当前**异步任务**等待指定时间而不阻塞。其返回一个实现**Future Trait**的**Sleep**类型。
 ```rust
 tokio::time::sleep(std::time::Duration::from_secs(3)).await;
@@ -25,7 +25,7 @@ tokio::time::sleep_until(deadline).await;
 > `tokio::time::Duration`是`std::time::Duration`的重导出可以直接使用；
 > 而`tokio::time::Instant`和`std::time::Instant`是不同的类型。
 
-## 超时(Timeout)
+## timeout
 使用`timeout`函数为**异步任务**设置超时时间。
 ```rust
 async fn fun_task() -> i32{
@@ -40,23 +40,23 @@ async fn main() {
         tokio::time::Duration::from_secs(2),
         fun_task()
     ).await;
-    // 返回值以 Result 包裹，若超时则抛出 Err(Elapsed()) 异常
+    // 返回值以 Result 包裹，若超时则返回 Err(Elapsed()) 错误
 }
 ```
 
 此外还可以使用`timeout_at`函数来设置超时时间点，与上面的`sleep_until`一样使用**Instant**代替**Duration**。
 ```rust
-let result = tokio::time::timeout(
+let result = tokio::time::timeout_at(
         tokio::time::Instant::now() + tokio::time::Duration::from_secs(2),
         fun_task()
         ).await;
 ```
 
 > [!NOTE]
-> 若**Future**一直执行同步操作不让出执行权，可能会超过规定时间却没有超时异常。
+> 若**Future**一直执行同步操作不让出执行权，可能会超过规定时间而超时检查来不及生效。
 
-## 周期(Interval)
-使用`interval`函数为**异步任务**创建周期定时器。
+## interval
+使用`interval`函数为**异步任务**创建周期定时器，第一次`tick().await`调用会立即执行。
 ```rust
 #[tokio::main]
 async fn main() {
@@ -69,8 +69,9 @@ async fn main() {
 }
 ```
 
-使用`interval_at`函数可以额外指定周期计时器的**开始时刻**。
+使用`interval_at`函数可以将第一次`tick`安排在指定的开始时间`start`上。
 ```rust
+use tokio::time::{interval_at, Duration, Instant};
 // 传入开始时刻和周期
 let mut timer = interval_at(
 		Instant::now() + Duration::from_secs(2),

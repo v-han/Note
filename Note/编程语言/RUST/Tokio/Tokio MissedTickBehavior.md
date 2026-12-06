@@ -1,13 +1,15 @@
 ---
 created: 2026-11-16 16:17
-updated: 2026-11-16 19:16
+updated: 2026-12-06 18:51
 tags:
 ---
 # 介绍
-使用`set_missed_tick_behavior`方法修改`interval`的执行时间超过周期时的表现。
-该函数的参数为一个**MissedTickBehavior**枚举类，其有三个取值：**Burst**、**Delay**和**Skep**。
+使用`Interval::set_missed_tick_behavior`设置错过节拍后，**计时器**怎样安排后续节拍。例如执行超时和调度超时使错过一个`tick`。
+
+该函数的参数为一个**MissedTickBehavior**枚举类，其有三个取值：**Burst**、**Delay**和**Skip**。
 # 使用方式
-使用`set_missed_tick_behavior`方法修改`interval`的执行时间超过周期时的表现。
+当**Interval**错过原定节拍时，可以用下面三种策略安排后续节拍。
+
 ## Burst(默认)
 在**Burst**模式下，当`interval`错过一个或多个**Tick**时，后续调用`tick`时会尽可能快的完成以赶上原来的周期节拍。
 ```

@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-28 02:29
+updated: 2026-12-06 18:53
 created: 2026-11-16 19:44
 tags:
 ---
@@ -7,10 +7,10 @@ tags:
 **Tokio**中的`tokio::sync`模块，为**异步任务**提供**通信和同步机制**。
 # 使用方式
 ## mpsc
-**mpsc**(Multi-Producer Single-Consumer, 多生产者单消费者)是一种允许多个**发送者**向同一个**接收者**发送消息的通道。和标准库的[[Rust Channel|mpsc]]思想相同。其按通道是否有界分为**有界通道**和**无界通道**。
+**mpsc**是Tokio中的**多生产者单消费者**(Multi-Producer Single-Consumer)通道，允许多个**发送者**向同一个**接收者**发送消息的通道。和标准库的[[Rust Channel|mpsc]]思想相同。其按通道是否有界分为**有界通道**和**无界通道**。
 
 ### 有界通道
-**有界通道**(Bounded Channel)具有固定容量。当通道已满时，**发送者**需要**异步等待**。
+**有界通道**(Bounded Channel)具有固定容量。当通道已满时，**发送者**需要**异步等待**(也有尝试发送方式不需要等待)。
 
 使用`mpsc::channel`创建**有界通道**。
 ```rust
@@ -50,7 +50,7 @@ tokio::spawn(async move {
 ### 无界通道
 **无界通道**(Unbounded Channel)没有预先设置的容量限制，**发送消息**不需要异步等待，但是**接收消息**仍然需要**异步等待**。
 
-使用`unbounded_channel`函数创建**无界通道**。其余的使用方式和**无界通道**相同。
+使用`unbounded_channel`函数创建**无界通道**。其余的使用方式和**有界通道**相同。
 ```rust
 // 返回的是 UnboundedSender<T> 和 UnboundedReceiver<T>
 let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<i32>();
@@ -60,11 +60,14 @@ let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<i32>();
 ```rust
 tx.send(1).unwrap();
 // 接收者接收消息仍需异步等待
-let res = rx.recv().await.unwrap()
+let res = rx.recv().await.unwrap();
 ```
 
+> [!NOTE]
+> **无界通道**的缓冲区没有容量限制，但接收不及时积压消息会占用内存。
+
 ## oneshot
-**oneshot**是**Tokio**中的**单次消息传递通道**，只允许一个**发送者**向一个接收者接收一次消息。
+**oneshot**是**Tokio**中的**单次消息传递通道**，只允许一个**发送者**向一个**接收者**发送一次消息。
 
 使用`oneshot::channel`函数创建**oneshot通道**。
 ```rust
@@ -75,14 +78,14 @@ let (tx, rx) = tokio::sync::oneshot::channel::<i32>();
 ```rust
 // 发送消息会消耗 Sender 的所有权，再次发送消息会报错
 tx.send(1).unwrap();
-// 接收者接收消息仍需异步等待, 该方法返回一个 Result<T, RecvError>
-let res = rx.await.unwrap()
+// 接收者接收消息仍需异步等待, 返回一个 Result<T, RecvError>
+let res = rx.await.unwrap();
 ```
 
 **oneshot**会在发送消息时**接收者**已被销毁或**接收者**等待消息时**发送者**还没发送消息却被销毁了时返回错误。
 
 ## broadcast
-**broadcast**是**Tokio**中的多生产者多消费者(Multi-Producer Multi-Consumer)通道。**发送者**发送一条消息，同一通道上的**接收者**都可以接收到消息。
+**broadcast**是**Tokio**中的**多生产者多消费者**(Multi-Producer Multi-Consumer)通道。**发送者**发送一条消息，同一通道上的**接收者**都可以接收到消息。
 
 使用`broadcast::channel`函数创建**广播通道**。
 ```rust
@@ -91,16 +94,19 @@ let (tx, mut rx) = tokio::sync::broadcast::channel::<i32>(10);
 ```
 
 > [!NOTE]
-> **broadcast**的缓冲区和[[Tokio Sync#mpsc|mpsc]]的缓冲区不同，**broadcast**的缓存区满后继续发送消息会**覆盖**最早发送的消息。
+> **broadcast**的缓冲区和[[Tokio Sync#使用方式#mpsc|mpsc]]的缓冲区不同，**broadcast**的缓冲区满后继续发送消息会**覆盖**最早发送的消息。
 > 
-> 另外Tokio会将传入的缓冲区容量向上取整到2的幂。
+> **Tokio**会将传入的缓冲区容量向上取整到2的幂。
 
 **broadcast**的**发送者**不需要异步发送消息，但**接收者**仍需要**异步接收消息**。
 ```rust
-// 会返回发送时已订阅的接收者个数
+// 调用 send 方法会返回发送时已订阅的接收者个数
 tx.send(1).unwrap();
 let res = rx.recv().await.unwrap();
 ```
+
+> [!NOTE]
+> **接收者**在调用`recv`方法可能会抛出**RecvError**错误枚举类下的**Closed**(通道关闭且消息读完)和**Lagged**(丢失消息)。后者会返回丢失的消息(未收到且被覆盖的消息)个数，并将读取位置移动到剩下消息中**最旧**的那条。
 
 **broadcast**中的**Receiver**没有实现**Clone Trait**，不能直接使用`clone`方法克隆出另外的**接收者**，需要使用`subscribe`和`resubscribe`方法创建新的**接收者**。
 ```rust
@@ -115,7 +121,68 @@ let tx2 = tx.clone();
 > [!NOTE]
 > 新创建的**接收者**只能接收到**订阅之后**发送的消息。
 
+## watch
+**watch**是**Tokio**中的**状态监听通道**，用于在多个**异步任务**中**共享最新状态**与通知**接收者**状态**发生变化**。
+
+使用`watch::channel`函数创建**监听通道**。
+```rust
+// 传入的参数为状态初始值
+let (tx, mut rx) = watch::channel::<i32>(0);
+```
+
+**发送者**使用`send`方法**更新**通道中的值，`send`方法**不需要异步等待**。
+```rust
+tx.send(100).unwrap();
+// 第二次发送会覆盖第一次发送的值
+tx.send(200).unwrap();
+
+// 更新通道中的值，并将旧值返回
+let old = tx.send_replace(300);
+```
+
+**接收者**使用`changed`方法等待状态的变化，或使用`borrow`方法获取当前值的引用。
+```rust
+// 异步等待通道中状态的变化，发送相同的值也会发生状态的变化
+// 有未读更新时返回 Ok(())，通道已关闭且没有未读更新时才返回 Err。
+rx.changed().await.unwrap();
+
+// 返回通道中的的引用
+let res = rx.borrow();
+```
+
+**接收者**可以使用`has_changed`方法来检测通道的状态是否发生变化。当接收方使用过`changed`(等待完成并成功返回)或`borrow_and_update`方法会更新通道状态为**已接收**。
+```rust
+// 不需要异步等待，返回 Ok(true) 或 Ok(false) 或通道关闭等的错误
+rx.has_changed();
+
+// 在使用 borrow 时并不会更新通道的状态。
+let res = rx.borrow_and_update();
+```
+
+> [!NOTE]
+> 在通道关闭后若还有未读更新，`changed`仍会等待成功，但`has_changed`会返回错误。
+
+> [!NOTE]
+> 接收的状态只对于当前**接收者**，当前**接收者**更新状态并不会影响其他没接收的**接收者**状态。
+
+若**发送者**持续更新通道中的值，而**接收者**未能及时读取，可能会错失中间发送的消息。**watch通道**只会保留最新的值而不会保持历史消息，无法像**broadcast通道**用`Lagged`告知错过多少条消息。
+```rust
+#[tokio::main]
+async fn main() {
+    let (tx, mut rx) = tokio::sync::watch::channel(0);
+    tx.send(100).unwrap();
+    tx.send(200).unwrap();
+    drop(tx);
+
+    while rx.changed().await.is_ok() {
+        let value = *rx.borrow_and_update();
+        println!("{value}");
+    }
+}
+```
 
 # 相关
-[mpcs文档](https://docs.rs/tokio/latest/tokio/sync/mpsc/index.html)
+[mpsc文档](https://docs.rs/tokio/latest/tokio/sync/mpsc/index.html)
 [oneshot文档](https://docs.rs/tokio/latest/tokio/sync/oneshot/index.html)
+[broadcast文档](https://docs.rs/tokio/latest/tokio/sync/broadcast/index.html)
+[watch文档](https://docs.rs/tokio/latest/tokio/sync/watch/index.html)
