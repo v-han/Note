@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-06 18:53
+updated: 2026-12-11 02:37
 created: 2026-11-16 19:44
 tags:
 ---
@@ -94,7 +94,7 @@ let (tx, mut rx) = tokio::sync::broadcast::channel::<i32>(10);
 ```
 
 > [!NOTE]
-> **broadcast**的缓冲区和[[Tokio Sync#使用方式#mpsc|mpsc]]的缓冲区不同，**broadcast**的缓冲区满后继续发送消息会**覆盖**最早发送的消息。
+> **broadcast**的缓冲区和[[Tokio Sync#mpsc|mpsc]]的缓冲区不同，**broadcast**的缓冲区满后继续发送消息会**覆盖**最早发送的消息。
 > 
 > **Tokio**会将传入的缓冲区容量向上取整到2的幂。
 
@@ -181,8 +181,35 @@ async fn main() {
 }
 ```
 
+
+## Mutex
+**Mutex**(Mutual Exclusion)是**Tokio**中用于保护共享数据的异步同步原语，保证同一时刻只有一个任务能够获取锁并访问其保护的数据。
+
+与[[Rust Mutex|标准库]]中的`std::sync::Mutex`相比，`tokio::sync::Mutex`的不会阻塞线程而是使当前**异步任务**进行异步等待。
+
+使用`Mutex::new`方法创建一个未加锁的**互斥锁**。
+```rust
+// 传入共享数据的初始值
+let mutex = tokio::sync::Mutex::new(0);
+```
+
+使用`lock`方法异步获取**互斥锁**。其返回值为`MutexGuard`，实现了**Deref**和**DerefMut Trait**，可以直接解引用。
+```rust
+// 异步等待获取互斥锁，只有这个 guard 被销毁时下一位等待的获取异步锁
+let mut guard = mutex.lock().await;
+
+*guard += 1;
+```
+
+> [!NOTE]
+> 尽管当前**异步任务**让出了执行权，只要`MutexGuard`没有被销毁，下一位请求互斥锁的仍要等待。
+> 
+> 因此对于简单的共享数据修改且不需要跨`.await`持有锁时可以直接使用**标准库**中的**Mutex**。
+
+使用lock_owned方法获取
 # 相关
 [mpsc文档](https://docs.rs/tokio/latest/tokio/sync/mpsc/index.html)
 [oneshot文档](https://docs.rs/tokio/latest/tokio/sync/oneshot/index.html)
 [broadcast文档](https://docs.rs/tokio/latest/tokio/sync/broadcast/index.html)
 [watch文档](https://docs.rs/tokio/latest/tokio/sync/watch/index.html)
+[Mutex文档](https://docs.rs/tokio/latest/tokio/sync/struct.Mutex.html)

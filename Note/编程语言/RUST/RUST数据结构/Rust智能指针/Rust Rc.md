@@ -1,6 +1,6 @@
 ---
 created: 2026-10-08 21:11
-updated: 2026-10-09 20:13
+updated: 2026-12-11 02:17
 tags:
 ---
 # 介绍
@@ -13,7 +13,7 @@ let a = Rc::new(3);
 let b = Rc::clone(&a);
 ```
 
-使用`Rc::strong_count`查看**Rc指针**的**强引用**数量。
+使用`Rc::strong_count`方法查看**Rc指针**的**强引用**数量。
 ```rust
 println!("{}", Rc::strong_count(&a));
 ```
