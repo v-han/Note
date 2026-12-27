@@ -1,5 +1,5 @@
 ---
-updated: 2026-09-04 23:59
+updated: 2026-12-24 01:22
 created: 2026-08-29 13:45
 tags:
 ---
@@ -38,11 +38,11 @@ void setStyleSheet(const QString &styleSheet)
 void setAutoRepeat(bool);
 bool autoRepeat() const;
 
-// 设置初始延迟时间（毫秒）。即从按下按钮到开始自动重复的等待时长。
+// 设置初始延迟时间(毫秒)。即从按下按钮到开始自动重复的等待时长。
 void setAutoRepeatDelay(int);
 int autoRepeatDelay() const;
 
-// 设置重复间隔时间（毫秒）。即开始自动重复后，两次 clicked() 信号之间的时间间隔。
+// 设置重复间隔时间(毫秒)。即开始自动重复后，两次 clicked() 信号之间的时间间隔。
 void setAutoRepeatInterval(int);
 int autoRepeatInterval() const;
 ```

@@ -1,5 +1,5 @@
 ---
-updated: 2026-08-30 12:12
+updated: 2026-12-24 01:22
 created: 2026-08-30 11:02
 tags:
 ---
@@ -16,7 +16,7 @@ tags:
 | Qt::AlignTop                                         | 0x0020 | 垂直方向-上对齐       |
 | Qt::AlignBottom                                      | 0x0040 | 垂直方向-下对齐       |
 | Qt::AlignVCenter                                     | 0x0080 | 垂直方向-居中对齐      |
-| Qt::AlignCenter<br>(AlignVCenter \|<br>AlignHCenter） | 0x0084 | 垂直方向和水平方向-居中对齐 |
+| Qt::AlignCenter<br>(AlignVCenter \|<br>AlignHCenter) | 0x0084 | 垂直方向和水平方向-居中对齐 |
 
 > [!NOTE]
 > 上面的枚举都是16进制的一位，可以使用`|`来设置多种方式。

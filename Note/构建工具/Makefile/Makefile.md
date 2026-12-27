@@ -1,5 +1,5 @@
 ---
-updated: 2026-04-05 01:54
+updated: 2026-12-24 01:22
 created: 2026-03-31 00:32
 tags:
 ---
@@ -21,7 +21,7 @@ target ... : prerequisites ...
 ```
 
 **解释**：
-`target`：可以是一个object file（目标文件），也可以是一个可执行文件，还可以是一个标签（label）。
+`target`：可以是一个object file(目标文件)，也可以是一个可执行文件，还可以是一个标签(label)。
 `prerequisites`：生成该target所依赖的文件或target。
 `recipe`：该target要执行的命令。
 
